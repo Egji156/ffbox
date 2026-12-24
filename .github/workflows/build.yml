@@ -1,0 +1,35 @@
+name: Build APK
+on:
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buka zip proyek
+        run: unzip -q FFBox-tahap1.zip
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: Pasang NDK
+        run: sdkmanager "ndk;26.1.10909125" "platforms;android-34" "build-tools;34.0.0"
+      - name: Pasang cargo-apk
+        run: cargo install cargo-apk --locked
+      - name: Tes inti
+        working-directory: ffbox
+        run: cargo test -p ffbox-core
+      - name: Bangun APK
+        working-directory: ffbox/app
+        run: |
+          export ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/26.1.10909125
+          export ANDROID_NDK_HOME=$ANDROID_NDK_ROOT
+          cargo apk build --lib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FFBox-apk
+          path: ffbox/target/debug/apk/*.apk
