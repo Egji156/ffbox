@@ -11,13 +11,12 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-      - uses: android-actions/setup-android@v3
-      - name: Pasang NDK
-        run: sdkmanager "ndk;26.1.10909125" "platforms;android-34" "build-tools;34.0.0"
+      - name: Cek SDK dan NDK bawaan
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "NDK=$ANDROID_NDK_LATEST_HOME"
+          ls $ANDROID_HOME/platforms || true
+          ls $ANDROID_HOME/ndk || true
       - name: Pasang cargo-apk
         run: cargo install cargo-apk --locked
       - name: Tes inti
@@ -26,8 +25,8 @@ jobs:
       - name: Bangun APK
         working-directory: ffbox/app
         run: |
-          export ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/26.1.10909125
-          export ANDROID_NDK_HOME=$ANDROID_NDK_ROOT
+          export ANDROID_NDK_ROOT="${ANDROID_NDK_LATEST_HOME:-$(ls -d $ANDROID_HOME/ndk/* | tail -1)}"
+          export ANDROID_NDK_HOME="$ANDROID_NDK_ROOT"
           cargo apk build --lib
       - uses: actions/upload-artifact@v4
         with:
